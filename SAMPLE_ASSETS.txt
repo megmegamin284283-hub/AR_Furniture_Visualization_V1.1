@@ -1,0 +1,6 @@
+SAMPLE TEST ASSETS
+- models/chair.glb: simple demonstration chair.
+- markers/marker01.patt: 4-orientation pattern data paired with marker-image.png.
+- markers/marker-image.png: print at 100%, without cropping or stretching.
+
+Important: measure the printed black outer square and enter that exact width in the Scale calibration section. The included marker is for initial testing; generate a new PATT from the group's final marker artwork before the final university demonstration.

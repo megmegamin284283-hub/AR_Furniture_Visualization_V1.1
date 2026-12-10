@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <title>AR Furniture Visualization</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">AR</span><span><b>FurniView</b><small>Visualization Studio</small></span></a>
+      <nav>
+        <button class="nav-link active" data-section="overview"><span>◫</span> Overview</button>
+        <button class="nav-link" data-section="viewer"><span>⌗</span> AR Viewer</button>
+        <button class="nav-link" data-section="calibration"><span>↗</span> Scale calibration</button>
+        <button class="nav-link" data-section="placement"><span>▦</span> Placement test</button>
+        <button class="nav-link" data-section="marker"><span>▧</span> Marker & files</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="status-dot"></span><div><b>Local project</b><small>Files stay in this browser</small></div></div>
+        <button id="languageBtn" class="language-btn">العربية / English</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">AUGMENTED REALITY WORKSPACE</p><h1 id="pageTitle">Project overview</h1></div>
+        <div class="top-actions"><span class="pill"><i class="status-dot"></i> Prototype workspace</span><button class="icon-btn" id="helpBtn" title="Help">?</button></div>
+      </header>
+
+      <section id="overview" class="section active">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="hero-tag">✦ REAL SPACE. DIGITAL FURNITURE.</span>
+            <h2>See how your chair fits<br><em>before you place it.</em></h2>
+            <p>Preview a 3D chair through your camera, calibrate its real-world dimensions, and compare possible furniture locations.</p>
+            <div class="hero-actions"><button class="btn primary" data-go="viewer">Open AR viewer <span>↗</span></button><button class="btn secondary" data-go="calibration">Calibrate dimensions</button></div>
+          </div>
+          <div class="hero-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="chair-symbol">⌑</div><div class="visual-caption"><span class="status-dot"></span> AR FURNITURE PREVIEW</div></div>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">PROJECT STATUS</p><h2>System components</h2></div><span class="muted">Files are checked locally</span></div>
+        <div class="status-grid">
+          <article class="status-card"><div class="card-icon blue">▣</div><div><span>3D chair model</span><strong id="modelStatus">Not loaded</strong><small id="modelSub">Add models/chair.glb</small></div><b class="status-indicator" id="modelDot">—</b></article>
+          <article class="status-card"><div class="card-icon violet">▧</div><div><span>Pattern marker</span><strong id="markerStatus">Not loaded</strong><small id="markerSub">Add markers/marker01.patt</small></div><b class="status-indicator" id="markerDot">—</b></article>
+          <article class="status-card"><div class="card-icon green">◉</div><div><span>Camera</span><strong id="cameraStatus">Not started</strong><small>Available in AR Viewer</small></div><b class="status-indicator" id="cameraDot">—</b></article>
+          <article class="status-card"><div class="card-icon amber">⌖</div><div><span>Chair dimensions</span><strong id="dimensionStatus">Not configured</strong><small>Enter actual dimensions</small></div><b class="status-indicator">!</b></article>
+        </div>
+
+        <div class="two-column">
+          <article class="panel checklist">
+            <div class="panel-title"><div><p class="eyebrow">GET STARTED</p><h3>Setup checklist</h3></div><span class="round-icon">✓</span></div>
+            <ol>
+              <li><span>01</span><div><b>Prepare your files</b><small>Place chair.glb and marker01.patt in their folders.</small></div></li>
+              <li><span>02</span><div><b>Set the marker print size</b><small>Measure the black marker square, not the paper.</small></div></li>
+              <li><span>03</span><div><b>Calibrate the chair</b><small>Enter the real dimensions and model dimensions.</small></div></li>
+              <li><span>04</span><div><b>Test and document</b><small>Try the camera and compare two locations.</small></div></li>
+            </ol>
+          </article>
+          <article class="panel quick-panel">
+            <p class="eyebrow">QUICK ACCESS</p><h3>Continue your workflow</h3>
+            <button class="quick-row" data-go="viewer"><span class="quick-icon">⌗</span><span><b>Launch AR camera</b><small>Recognize the printed marker</small></span><strong>→</strong></button>
+            <button class="quick-row" data-go="placement"><span class="quick-icon">▦</span><span><b>Compare locations</b><small>Review two furniture positions</small></span><strong>→</strong></button>
+            <button class="quick-row" data-go="marker"><span class="quick-icon">▧</span><span><b>Manage project files</b><small>Check model and marker files</small></span><strong>→</strong></button>
+          </article>
+        </div>
+        <p class="footnote">Note: this workspace supports the project workflow. Physical scale accuracy still depends on correctly measured model units, printed marker size, and camera tracking.</p>
+      </section>
+
+      <section id="viewer" class="section">
+        <div class="section-intro"><div><p class="eyebrow">LIVE AUGMENTED REALITY</p><h2>AR camera viewer</h2><p>Point your camera at the printed pattern marker. The 3D chair will appear attached to it.</p></div><span class="pill"><i class="status-dot"></i> Marker-based tracking</span></div>
+        <div class="viewer-layout">
+          <div class="camera-card">
+            <div class="camera-toolbar"><b>Live camera</b><span id="arState" class="state-label">Camera not started</span></div>
+            <div class="camera-stage" id="cameraStage">
+              <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-placeholder-icon">⌗</div><b>Your AR view will appear here</b><span>Allow camera access, then point at your printed marker.</span><button id="startCamera" class="btn primary">Start camera</button></div>
+              <div id="arMount" class="ar-mount"></div>
+            </div>
+            <div class="camera-footer"><span>● Keep the marker fully visible and evenly lit.</span><button id="stopCamera" class="text-button" disabled>Stop camera</button></div>
+          </div>
+          <aside class="panel controls-panel">
+            <p class="eyebrow">MODEL CONTROLS</p><h3>Chair appearance</h3>
+            <label class="field-label" for="viewerScale">Uniform scale <output id="viewerScaleOut">1.00×</output></label>
+            <input id="viewerScale" type="range" min="0.1" max="3" step="0.05" value="1">
+            <label class="field-label" for="viewerRotation">Rotation <output id="viewerRotationOut">0°</output></label>
+            <input id="viewerRotation" type="range" min="0" max="360" step="5" value="0">
+            <button id="resetViewer" class="btn secondary full">Reset model controls</button>
+            <div class="divider"></div>
+            <p class="eyebrow">TRACKING GUIDE</p>
+            <ul class="guide-list"><li>Use the marker file generated for this project.</li><li>Print at 100% scale; disable “fit to page”.</li><li>Keep the camera about 30–80 cm away to start.</li><li>Camera access normally requires HTTPS or localhost.</li></ul>
+            <p class="warning-note" id="viewerWarning">Add the GLB and PATT files before starting the AR viewer.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="calibration" class="section">
+        <div class="section-intro"><div><p class="eyebrow">REAL-WORLD MEASUREMENTS</p><h2>Scale calibration</h2><p>Compare the chair's actual dimensions with the dimensions measured from its 3D model.</p></div><span class="pill">Units: centimeters</span></div>
+        <div class="calibration-grid">
+          <article class="panel">
+            <div class="panel-title"><div><p class="eyebrow">01 / REAL CHAIR</p><h3>Actual dimensions</h3></div><span class="round-icon">↔</span></div>
+            <p class="muted">Measure the physical chair with a tape measure.</p>
+            <div class="dimension-fields">
+              <label>Height <div class="input-unit"><input id="realHeight" type="number" min="0.1" step="0.1" value="90"><span>cm</span></div></label>
+              <label>Width <div class="input-unit"><input id="realWidth" type="number" min="0.1" step="0.1" value="50"><span>cm</span></div></label>
+              <label>Depth <div class="input-unit"><input id="realDepth" type="number" min="0.1" step="0.1" value="55"><span>cm</span></div></label>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-title"><div><p class="eyebrow">02 / 3D MODEL</p><h3>Model dimensions</h3></div><span class="round-icon">◇</span></div>
+            <p class="muted">Enter the dimensions measured in your 3D software before calibration.</p>
+            <div class="dimension-fields">
+              <label>Height <div class="input-unit"><input id="modelHeight" type="number" min="0.001" step="0.1" value="90"><span>cm</span></div></label>
+              <label>Width <div class="input-unit"><input id="modelWidth" type="number" min="0.001" step="0.1" value="50"><span>cm</span></div></label>
+              <label>Depth <div class="input-unit"><input id="modelDepth" type="number" min="0.001" step="0.1" value="55"><span>cm</span></div></label>
+            </div>
+          </article>
+        </div>
+        <div class="panel marker-calibration">
+          <div><p class="eyebrow">03 / MARKER REFERENCE</p><h3>Printed marker size</h3><p class="muted">Enter the physical width of the marker's outer square. Measure the printed marker itself.</p></div>
+          <label class="marker-size-field">Marker width <div class="input-unit"><input id="markerWidth" type="number" min="1" step="0.1" value="20"><span>cm</span></div></label>
+        </div>
+        <div class="results-grid">
+          <article class="result-card"><span>Recommended uniform multiplier</span><strong id="recommendedScale">1.000×</strong><small>Based on height, width and depth ratios</small></article>
+          <article class="result-card"><span>Calibrated dimensions</span><strong id="calibratedDimensions">90 × 50 × 55 cm</strong><small>Height × width × depth</small></article>
+          <article class="result-card"><span>Largest dimension difference</span><strong id="maxDifference">0.0%</strong><small>After applying the recommended multiplier</small></article>
+        </div>
+        <div class="panel calibration-actions"><div><b>Apply calibration to the AR chair</b><small>Applies a uniform scale multiplier and updates the marker's physical width.</small></div><button id="applyCalibration" class="btn primary">Apply calibration</button></div>
+        <p class="warning-note">Important: the calculator assumes the entered model dimensions are measured from the actual GLB geometry in consistent units. A uniform scale preserves proportions, so it cannot correct a model whose proportions are wrong. For reliable physical scale, also verify the printed marker size and the AR framework's marker-size setting.</p>
+      </section>
+
+      <section id="placement" class="section">
+        <div class="section-intro"><div><p class="eyebrow">SPACE PLANNING</p><h2>Furniture placement test</h2><p>Record two possible locations and compare their dimensions, movement space, and visual fit.</p></div><span class="pill">Two-location comparison</span></div>
+        <div class="placement-grid">
+          <article class="panel location-card">
+            <div class="location-header"><span class="location-number">01</span><div><p class="eyebrow">OPTION A</p><h3>Location one</h3></div></div>
+            <label class="form-label">Location name<input id="placeAName" type="text" value="Beside the desk"></label>
+            <label class="form-label">Photo / screenshot<input id="placeAImage" type="file" accept="image/*"></label>
+            <img class="photo-preview" id="placeAPreview" alt="Location one preview" hidden>
+            <div class="dimension-fields compact">
+              <label>Available width<div class="input-unit"><input id="placeAWidth" type="number" min="0" value="120"><span>cm</span></div></label>
+              <label>Available depth<div class="input-unit"><input id="placeADepth" type="number" min="0" value="100"><span>cm</span></div></label>
+            </div>
+            <label class="form-label">Movement & accessibility notes<textarea id="placeANotes" rows="3" placeholder="Can someone walk past comfortably? Is the chair easy to pull out?"></textarea></label>
+            <label class="form-label">Visual compatibility <select id="placeAScore"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Weak</option><option value="1">1 — Poor</option></select></label>
+          </article>
+          <article class="panel location-card">
+            <div class="location-header"><span class="location-number">02</span><div><p class="eyebrow">OPTION B</p><h3>Location two</h3></div></div>
+            <label class="form-label">Location name<input id="placeBName" type="text" value="Room corner"></label>
+            <label class="form-label">Photo / screenshot<input id="placeBImage" type="file" accept="image/*"></label>
+            <img class="photo-preview" id="placeBPreview" alt="Location two preview" hidden>
+            <div class="dimension-fields compact">
+              <label>Available width<div class="input-unit"><input id="placeBWidth" type="number" min="0" value="100"><span>cm</span></div></label>
+              <label>Available depth<div class="input-unit"><input id="placeBDepth" type="number" min="0" value="90"><span>cm</span></div></label>
+            </div>
+            <label class="form-label">Movement & accessibility notes<textarea id="placeBNotes" rows="3" placeholder="Describe access, walking space, and possible obstacles."></textarea></label>
+            <label class="form-label">Visual compatibility <select id="placeBScore"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3" selected>3 — Average</option><option value="2">2 — Weak</option><option value="1">1 — Poor</option></select></label>
+          </article>
+        </div>
+        <div class="panel compare-panel"><div><p class="eyebrow">COMPARISON RESULT</p><h3 id="comparisonWinner">Complete both options to compare</h3><p id="comparisonDetail" class="muted">The recommendation uses available space and your visual compatibility score. Review the notes before making a final decision.</p></div><button id="comparePlaces" class="btn primary">Compare locations</button></div>
+        <div class="panel save-panel"><span>Keep a copy of your placement test for the final report.</span><button id="exportReport" class="btn secondary">Export project summary (.txt)</button></div>
+      </section>
+
+      <section id="marker" class="section">
+        <div class="section-intro"><div><p class="eyebrow">PROJECT ASSETS</p><h2>Marker & file management</h2><p>Use the project's expected file paths, or select local files for this browser session.</p></div><span class="pill">Asset manager</span></div>
+        <div class="files-grid">
+          <article class="panel file-card">
+            <div class="file-icon model-file">◇</div><p class="eyebrow">3D ASSET</p><h3>Chair model</h3><p class="muted">Expected path: <code>models/chair.glb</code></p>
+            <div class="file-status" id="glbFileStatus">No model selected</div>
+            <label class="btn secondary file-picker">Choose chair.glb<input id="glbUpload" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label>
+          </article>
+          <article class="panel file-card">
+            <div class="file-icon marker-file">▧</div><p class="eyebrow">AR TRACKING</p><h3>Pattern marker</h3><p class="muted">Expected path: <code>markers/marker01.patt</code></p>
+            <div class="file-status" id="pattFileStatus">No marker selected</div>
+            <label class="btn secondary file-picker">Choose marker01.patt<input id="pattUpload" type="file" accept=".patt,text/plain"></label>
+          </article>
+          <article class="panel file-card">
+            <div class="file-icon image-file">▣</div><p class="eyebrow">PRINT REFERENCE</p><h3>Marker image</h3><p class="muted">Expected path: <code>markers/marker-image.png</code></p>
+            <div class="marker-preview-wrap"><img id="markerPreview" alt="Marker preview" hidden><span id="markerPreviewEmpty">No preview image</span></div>
+            <label class="btn secondary file-picker">Choose marker image<input id="markerImageUpload" type="file" accept="image/*"></label>
+          </article>
+        </div>
+        <div class="panel print-instructions"><p class="eyebrow">PRINTING CHECKLIST</p><h3>Print the marker correctly</h3><ul class="guide-list"><li>Print the marker at 100% / actual size.</li><li>Disable “Fit”, “Shrink oversized pages”, or automatic scaling.</li><li>Measure the printed outer marker square with a ruler.</li><li>Keep the marker flat, visible, and well lit during tracking.</li><li>Use the same marker pattern that was converted into marker01.patt.</li></ul></div>
+        <p class="warning-note">Files selected with the upload controls are temporary browser-session files. For GitHub Pages deployment, copy the real files into the exact folders shown above and commit them to the repository.</p>
+      </section>
+      <footer class="footer">FurniView · AR Furniture Visualization System <span>Built for project demonstration</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
